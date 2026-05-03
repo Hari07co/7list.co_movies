@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seven Movies You Must Watch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-deep: #080708;
+      --bg-card: #0e0d0f;
+      --bg-overlay: #13111a;
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --gold-dim: #7a6030;
+      --cream: #f2ead8;
+      --text-muted: #6b6570;
+      --text-mid: #a09aa8;
+      --border: rgba(201, 168, 76, 0.18);
+      --border-hover: rgba(201, 168, 76, 0.55);
+      --shadow-gold: 0 0 40px rgba(201, 168, 76, 0.12);
+      --shadow-deep: 0 30px 80px rgba(0,0,0,0.9);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--cream);
+      font-family: 'Cormorant Garamond', serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* ── Grain Overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.035;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── Hero Header ── */
+    .hero {
+      position: relative;
+      text-align: center;
+      padding: 120px 20px 80px;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(ellipse at center, rgba(201,168,76,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: 0.7rem;
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.3s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 7vw, 6.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--cream);
+      opacity: 0;
+      animation: fadeUp 1s ease 0.5s forwards;
+    }
+
+    .hero-title span {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .hero-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: clamp(1rem, 2vw, 1.35rem);
+      color: var(--text-mid);
+      margin-top: 20px;
+      letter-spacing: 0.08em;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.75s forwards;
+    }
+
+    .hero-divider {
+      width: 80px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 40px auto 0;
+      opacity: 0;
+      animation: fadeIn 1.2s ease 1s forwards;
+    }
+
+    /* ── Main Content ── */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* ── Section Label ── */
+    .section-label {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: 0.65rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      text-align: center;
+      margin-bottom: 50px;
+      opacity: 0;
+      animation: fadeIn 1s ease 1.2s forwards;
+    }
+
+    /* ── Movie Cards Grid ── */
+    .movies-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .movie-card {
+      position: relative;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      padding: 32px 44px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.4s ease, background 0.4s ease;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .movie-card:first-child { border-radius: 4px 4px 0 0; }
+    .movie-card:last-child  { border-radius: 0 0 4px 4px; }
+
+    .movie-card.visible {
+      animation: cardReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* shimmer sweep on hover */
+    .movie-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(201,168,76,0.05) 50%, transparent 70%);
+      transform: translateX(-100%);
+      transition: transform 0.7s ease;
+    }
+
+    .movie-card:hover::before {
+      transform: translateX(100%);
+    }
+
+    /* left gold accent bar */
+    .movie-card::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 20%;
+      bottom: 20%;
+      width: 2px;
+      background: var(--gold);
+      transform: scaleY(0);
+      transform-origin: center;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .movie-card:hover::after {
+      transform: scaleY(1);
+    }
+
+    .movie-card:hover {
+      border-color: var(--border-hover);
+      background: #100f14;
+    }
+
+    .card-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .card-left {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex: 1;
+    }
+
+    .card-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--gold-dim);
+      line-height: 1;
+      min-width: 48px;
+      transition: -webkit-text-stroke-color 0.3s ease, color 0.3s ease;
+      user-select: none;
+    }
+
+    .movie-card:hover .card-number {
+      -webkit-text-stroke-color: var(--gold);
+      color: transparent;
+    }
+
+    .card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .movie-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+      font-weight: 700;
+      color: var(--cream);
+      letter-spacing: -0.01em;
+      transition: color 0.3s ease;
+      line-height: 1.2;
+    }
+
+    .movie-card:hover .movie-title {
+      color: var(--gold-light);
+    }
+
+    .movie-director {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      transition: color 0.3s ease;
+    }
+
+    .movie-card:hover .movie-director {
+      color: var(--text-mid);
+    }
+
+    .card-cta {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: 0.62rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.3s ease, gap 0.3s ease;
+    }
+
+    .movie-card:hover .card-cta {
+      color: var(--gold);
+      gap: 14px;
+    }
+
+    .card-cta::after {
+      content: '→';
+      font-size: 0.85rem;
+    }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 3, 6, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--bg-overlay);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 56px 52px;
+      max-width: 540px;
+      width: 100%;
+      position: relative;
+      transform: translateY(24px) scale(0.97);
+      transition: transform 0.4s cubic-bezier(0.22,1,0.36,1);
+      box-shadow: var(--shadow-deep), var(--shadow-gold);
+    }
+
+    .modal-overlay.active .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+      transition: color 0.2s ease;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 200;
+    }
+
+    .modal-close:hover { color: var(--gold); }
+
+    .modal-eyebrow {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: 0.6rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 900;
+      color: var(--cream);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .modal-director {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--text-mid);
+      margin-bottom: 38px;
+    }
+
+    .modal-divider {
+      width: 48px;
+      height: 1px;
+      background: var(--gold-dim);
+      margin-bottom: 30px;
+    }
+
+    .modal-platforms-label {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: 0.6rem;
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .platform-links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .platform-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      text-decoration: none;
+      background: rgba(201,168,76,0.03);
+      transition: border-color 0.3s ease, background 0.3s ease, transform 0.2s ease;
+      gap: 14px;
+    }
+
+    .platform-btn:hover {
+      border-color: var(--border-hover);
+      background: rgba(201,168,76,0.07);
+      transform: translateX(4px);
+    }
+
+    .platform-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .platform-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .platform-icon.netflix  { background: #E50914; color: #fff; }
+    .platform-icon.prime    { background: #00A8E0; color: #fff; }
+    .platform-icon.mubi     { background: #393939; color: var(--gold); border: 1px solid var(--gold-dim); }
+    .platform-icon.paramount { background: #0064FF; color: #fff; }
+    .platform-icon.apple    { background: #1c1c1e; color: #fff; border: 1px solid #333; }
+
+    .platform-name {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 400;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      color: var(--cream);
+    }
+
+    .platform-tag {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: 0.58rem;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .platform-arrow {
+      color: var(--gold-dim);
+      font-size: 0.85rem;
+      transition: color 0.3s, transform 0.3s;
+    }
+
+    .platform-btn:hover .platform-arrow {
+      color: var(--gold);
+      transform: translateX(4px);
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 60px 20px 50px;
+      text-align: center;
+    }
+
+    .footer-rule {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+      margin: 0 auto 30px;
+    }
+
+    .footer-label {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: 0.6rem;
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .instagram-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-style: italic;
+      color: var(--gold);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      padding: 13px 28px;
+      border-radius: 3px;
+      transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease, transform 0.3s ease;
+      letter-spacing: 0.04em;
+    }
+
+    .instagram-link:hover {
+      border-color: var(--border-hover);
+      color: var(--gold-light);
+      background: rgba(201,168,76,0.06);
+      transform: translateY(-2px);
+    }
+
+    .ig-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .footer-copy {
+      margin-top: 28px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 620px) {
+      .movie-card { padding: 24px 22px; }
+      .card-number { font-size: 2rem; min-width: 36px; }
+      .card-cta { display: none; }
+      .modal { padding: 44px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ HERO ══ -->
+  <section class="hero">
+    <p class="hero-eyebrow">A Curated Cinematic Selection</p>
+    <h1 class="hero-title">Seven Movies You<br /><span>Must Watch</span></h1>
+    <p class="hero-subtitle">Masterworks of cinema — chosen by directors who redefined the art form.</p>
+    <div class="hero-divider"></div>
+  </section>
+
+  <!-- ══ CONTENT ══ -->
+  <main class="container">
+    <p class="section-label">Click any title to find where to watch</p>
+
+    <div class="movies-grid" id="moviesGrid">
+
+      <!-- 1 -->
+      <div class="movie-card" data-movie="0" role="button" tabindex="0" aria-label="Children of Men — click to see streaming options">
+        <div class="card-inner">
+          <div class="card-left">
+            <span class="card-number">01</span>
+            <div class="card-info">
+              <div class="movie-title">Children of Men</div>
+              <div class="movie-director">Alfonso Cuarón · 2006</div>
+            </div>
+          </div>
+          <span class="card-cta">Watch Now</span>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="movie-card" data-movie="1" role="button" tabindex="0" aria-label="Zodiac — click to see streaming options">
+        <div class="card-inner">
+          <div class="card-left">
+            <span class="card-number">02</span>
+            <div class="card-info">
+              <div class="movie-title">Zodiac</div>
+              <div class="movie-director">David Fincher · 2007</div>
+            </div>
+          </div>
+          <span class="card-cta">Watch Now</span>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="movie-card" data-movie="2" role="button" tabindex="0" aria-label="There Will Be Blood — click to see streaming options">
+        <div class="card-inner">
+          <div class="card-left">
+            <span class="card-number">03</span>
+            <div class="card-info">
+              <div class="movie-title">There Will Be Blood</div>
+              <div class="movie-director">Paul Thomas Anderson · 2007</div>
+            </div>
+          </div>
+          <span class="card-cta">Watch Now</span>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="movie-card" data-movie="3" role="button" tabindex="0" aria-label="Memories of Murder — click to see streaming options">
+        <div class="card-inner">
+          <div class="card-left">
+            <span class="card-number">04</span>
+            <div class="card-info">
+              <div class="movie-title">Memories of Murder</div>
+              <div class="movie-director">Bong Joon-ho · 2003</div>
+            </div>
+          </div>
+          <span class="card-cta">Watch Now</span>
+        </div>
+      </div>
+
+      <!-- 5 -->
+      <div class="movie-card" data-movie="4" role="button" tabindex="0" aria-label="The Prestige — click to see streaming options">
+        <div class="card-inner">
+          <div class="card-left">
+            <span class="card-number">05</span>
+            <div class="card-info">
+              <div class="movie-title">The Prestige</div>
+              <div class="movie-director">Christopher Nolan · 2006</div>
+            </div>
+          </div>
+          <span class="card-cta">Watch Now</span>
+        </div>
+      </div>
+
+      <!-- 6 -->
+      <div class="movie-card" data-movie="5" role="button" tabindex="0" aria-label="No Country for Old Men — click to see streaming options">
+        <div class="card-inner">
+          <div class="card-left">
+            <span class="card-number">06</span>
+            <div class="card-info">
+              <div class="movie-title">No Country for Old Men</div>
+              <div class="movie-director">Joel Coen &amp; Ethan Coen · 2007</div>
+            </div>
+          </div>
+          <span class="card-cta">Watch Now</span>
+        </div>
+      </div>
+
+      <!-- 7 -->
+      <div class="movie-card" data-movie="6" role="button" tabindex="0" aria-label="Incendies — click to see streaming options">
+        <div class="card-inner">
+          <div class="card-left">
+            <span class="card-number">07</span>
+            <div class="card-info">
+              <div class="movie-title">Incendies</div>
+              <div class="movie-director">Denis Villeneuve · 2010</div>
+            </div>
+          </div>
+          <span class="card-cta">Watch Now</span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ══ FOOTER ══ -->
+  <footer>
+    <div class="footer-rule"></div>
+    <p class="footer-label">Curated by</p>
+    <a
+      href="https://www.instagram.com/7list.co?igsh=MXdjb3NpNTcwZ3B6NA=="
+      target="_blank"
+      rel="noopener noreferrer"
+      class="instagram-link"
+    >
+      <svg class="ig-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+        <circle cx="12" cy="12" r="4"/>
+        <circle cx="17.5" cy="6.5" r="0.7" fill="currentColor" stroke="none"/>
+      </svg>
+      @7list.co
+    </a>
+    <p class="footer-copy">Seven films. Zero compromises.</p>
+  </footer>
+
+  <!-- ══ MODAL ══ -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-label="Streaming options">
+    <div class="modal" id="modal">
+      <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+      <p class="modal-eyebrow" id="modalEyebrow">Now Streaming</p>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <p class="modal-director" id="modalDirector"></p>
+      <div class="modal-divider"></div>
+      <p class="modal-platforms-label">Available on</p>
+      <div class="platform-links" id="platformLinks"></div>
+    </div>
+  </div>
+
+  <script>
+    const movies = [
+      {
+        title: "Children of Men",
+        director: "Alfonso Cuarón · 2006",
+        platforms: [
+          {
+            name: "Netflix",
+            tag: "Stream in HD",
+            icon: "netflix",
+            letter: "N",
+            url: "https://www.netflix.com/title/70044418"
+          },
+          {
+            name: "Amazon Prime Video",
+            tag: "Rent or Buy",
+            icon: "prime",
+            letter: "P",
+            url: "https://www.amazon.com/Children-Men-Clive-Owen/dp/B001KWZSN0"
+          }
+        ]
+      },
+      {
+        title: "Zodiac",
+        director: "David Fincher · 2007",
+        platforms: [
+          {
+            name: "Amazon Prime Video",
+            tag: "Rent or Buy",
+            icon: "prime",
+            letter: "P",
+            url: "https://www.amazon.com/Zodiac-Jake-Gyllenhaal/dp/B000WMKQQA"
+          },
+          {
+            name: "Paramount+",
+            tag: "Stream with subscription",
+            icon: "paramount",
+            letter: "P+",
+            url: "https://www.paramountplus.com/movies/zodiac/"
+          }
+        ]
+      },
+      {
+        title: "There Will Be Blood",
+        director: "Paul Thomas Anderson · 2007",
+        platforms: [
+          {
+            name: "Amazon Prime Video",
+            tag: "Rent or Buy",
+            icon: "prime",
+            letter: "P",
+            url: "https://www.amazon.com/There-Will-Blood-Daniel-Day-Lewis/dp/B001KTZPKW"
+          },
+          {
+            name: "Apple TV+",
+            tag: "Rent or Buy",
+            icon: "apple",
+            letter: "◆",
+            url: "https://tv.apple.com/us/movie/there-will-be-blood/umc.cmc.6x9g9ks8kkqjzr8y3nbqwfhec"
+          }
+        ]
+      },
+      {
+        title: "Memories of Murder",
+        director: "Bong Joon-ho · 2003",
+        platforms: [
+          {
+            name: "Netflix",
+            tag: "Stream in HD",
+            icon: "netflix",
+            letter: "N",
+            url: "https://www.netflix.com/title/60023642"
+          },
+          {
+            name: "MUBI",
+            tag: "Curated Cinema Platform",
+            icon: "mubi",
+            letter: "M",
+            url: "https://mubi.com/films/memories-of-murder"
+          }
+        ]
+      },
+      {
+        title: "The Prestige",
+        director: "Christopher Nolan · 2006",
+        platforms: [
+          {
+            name: "Netflix",
+            tag: "Stream in HD",
+            icon: "netflix",
+            letter: "N",
+            url: "https://www.netflix.com/title/70044686"
+          },
+          {
+            name: "Amazon Prime Video",
+            tag: "Rent or Buy",
+            icon: "prime",
+            letter: "P",
+            url: "https://www.amazon.com/Prestige-Hugh-Jackman/dp/B000MJJ5OO"
+          }
+        ]
+      },
+      {
+        title: "No Country for Old Men",
+        director: "Joel Coen & Ethan Coen · 2007",
+        platforms: [
+          {
+            name: "Netflix",
+            tag: "Stream in HD",
+            icon: "netflix",
+            letter: "N",
+            url: "https://www.netflix.com/title/70057703"
+          },
+          {
+            name: "Amazon Prime Video",
+            tag: "Rent or Buy",
+            icon: "prime",
+            letter: "P",
+            url: "https://www.amazon.com/No-Country-Old-Men-Tommy/dp/B001B5MJNK"
+          },
+          {
+            name: "Paramount+",
+            tag: "Stream with subscription",
+            icon: "paramount",
+            letter: "P+",
+            url: "https://www.paramountplus.com/movies/no-country-for-old-men/"
+          }
+        ]
+      },
+      {
+        title: "Incendies",
+        director: "Denis Villeneuve · 2010",
+        platforms: [
+          {
+            name: "Amazon Prime Video",
+            tag: "Rent or Buy",
+            icon: "prime",
+            letter: "P",
+            url: "https://www.amazon.com/Incendies-Lubna-Azabal/dp/B009FHPGE6"
+          },
+          {
+            name: "MUBI",
+            tag: "Curated Cinema Platform",
+            icon: "mubi",
+            letter: "M",
+            url: "https://mubi.com/films/incendies"
+          }
+        ]
+      }
+    ];
+
+    // ── Intersection Observer for card reveal
+    const cards = document.querySelectorAll('.movie-card');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          const delay = parseInt(entry.target.getAttribute('data-movie')) * 90;
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, delay);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+
+    cards.forEach(card => observer.observe(card));
+
+    // ── Modal logic
+    const overlay   = document.getElementById('modalOverlay');
+    const modalTitle    = document.getElementById('modalTitle');
+    const modalDirector = document.getElementById('modalDirector');
+    const modalEyebrow  = document.getElementById('modalEyebrow');
+    const platformLinks = document.getElementById('platformLinks');
+    const modalClose    = document.getElementById('modalClose');
+
+    function openModal(index) {
+      const movie = movies[index];
+      modalTitle.textContent    = movie.title;
+      modalDirector.textContent = movie.director;
+
+      platformLinks.innerHTML = movie.platforms.map(p => `
+        <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="platform-btn">
+          <div class="platform-left">
+            <div class="platform-icon ${p.icon}">${p.letter}</div>
+            <div>
+              <div class="platform-name">${p.name}</div>
+              <div class="platform-tag">${p.tag}</div>
+            </div>
+          </div>
+          <span class="platform-arrow">→</span>
+        </a>
+      `).join('');
+
+      overlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      overlay.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => openModal(+card.dataset.movie));
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openModal(+card.dataset.movie);
+        }
+      });
+    });
+
+    modalClose.addEventListener('click', closeModal);
+
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) closeModal();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+</body>
+</html>
